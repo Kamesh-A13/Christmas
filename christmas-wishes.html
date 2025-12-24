@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 Magical Christmas</title>
+
+<style>
+/* ================= RESET ================= */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  height: 100vh;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  background: linear-gradient(120deg, #0f2027, #203a43, #2c5364);
+  animation: bgMove 15s ease infinite;
+  color: #fff;
+}
+
+/* ================= BACKGROUND ================= */
+@keyframes bgMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+/* ================= LIGHTS ================= */
+.lights {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  z-index: 3;
+}
+
+.lights span {
+  width: 12px;
+  height: 22px;
+  border-radius: 50%;
+  animation: blink 1.5s infinite alternate;
+}
+
+.lights span:nth-child(odd) { background: red; }
+.lights span:nth-child(even) { background: gold; }
+
+@keyframes blink {
+  from { opacity: .4; transform: scale(.9); }
+  to { opacity: 1; transform: scale(1.2); }
+}
+
+/* ================= CARD ================= */
+.card {
+  position: relative;
+  z-index: 5;
+  width: 90%;
+  max-width: 500px;
+  margin: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  padding: 40px 30px;
+  text-align: center;
+  box-shadow: 0 30px 80px rgba(0,0,0,.6);
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,100% { transform: translateY(-50%) translateX(0); }
+  50% { transform: translateY(-55%) translateX(3px); }
+}
+
+h1 {
+  font-size: 2.7rem;
+  background: linear-gradient(90deg, gold, #fff, gold);
+  -webkit-background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 20px rgba(255,215,0,.6);
+}
+
+p {
+  margin: 15px 0 25px;
+  opacity: .9;
+}
+
+/* ================= INPUT ================= */
+input {
+  width: 100%;
+  padding: 14px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid rgba(255,255,255,.4);
+  color: white;
+  font-size: 1.1rem;
+  outline: none;
+  text-align: center;
+}
+
+/* ================= BUTTON ================= */
+button {
+  margin-top: 25px;
+  padding: 14px 40px;
+  border-radius: 40px;
+  border: none;
+  font-size: 1.05rem;
+  font-weight: bold;
+  color: white;
+  background: linear-gradient(45deg, #c0392b, #e74c3c);
+  cursor: pointer;
+  box-shadow: 0 15px 30px rgba(231,76,60,.5);
+  overflow: hidden;
+  position: relative;
+}
+
+button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,.4), transparent);
+  transform: translateX(-100%);
+}
+
+button:hover::after {
+  transform: translateX(100%);
+  transition: .6s;
+}
+
+button:hover { transform: scale(1.05); }
+
+/* ================= WISH ================= */
+#wish {
+  margin-top: 25px;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  animation: reveal 1s ease forwards;
+}
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.name {
+  color: gold;
+  font-weight: bold;
+  text-shadow: 0 0 15px gold;
+}
+
+/* ================= SPARKLES ================= */
+.sparkle {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: spark 1s linear forwards;
+}
+
+@keyframes spark {
+  to {
+    transform: translate(var(--x), var(--y)) scale(0);
+    opacity: 0;
+  }
+}
+
+/* ================= MOBILE ================= */
+@media (max-width:600px){
+  h1 { font-size: 2.1rem; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="snow"></canvas>
+
+<div class="lights">
+  <span></span><span></span><span></span><span></span><span></span>
+  <span></span><span></span><span></span><span></span><span></span>
+</div>
+
+<div class="card">
+  <h1>Merry Christmas 🎄</h1>
+  <p>Enter your name to unlock magic ✨</p>
+  <input id="name" placeholder="Your name">
+  <button onclick="makeWish()">Reveal Magic</button>
+  <div id="wish"></div>
+</div>
+
+<script>
+/* ================= SNOW ================= */
+const c = document.getElementById("snow");
+const ctx = c.getContext("2d");
+function resize(){ c.width=innerWidth; c.height=innerHeight }
+resize(); addEventListener("resize",resize);
+
+const flakes=[...Array(160)].map(()=>({
+  x:Math.random()*c.width,
+  y:Math.random()*c.height,
+  r:Math.random()*3+1,
+  s:Math.random()*1+0.5
+}));
+
+function snow(){
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.fillStyle="white";
+  flakes.forEach(f=>{
+    ctx.beginPath();
+    ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+    ctx.fill();
+    f.y+=f.s;
+    if(f.y>c.height){ f.y=0; f.x=Math.random()*c.width }
+  });
+  requestAnimationFrame(snow);
+}
+snow();
+
+/* ================= WISH LOGIC ================= */
+const wishes=[
+"May your Christmas sparkle with joy and laughter.",
+"May peace, love and warmth fill your heart.",
+"Wishing you magic, miracles and happiness.",
+"May your dreams shine brighter this Christmas.",
+"Sending you endless joy and festive cheer."
+];
+
+function makeWish(){
+  const n=document.getElementById("name").value.trim();
+  if(!n) return;
+  const msg=wishes[Math.floor(Math.random()*wishes.length)];
+  document.getElementById("wish").innerHTML=
+    `Dear <span class="name">${n}</span>,<br>${msg}`;
+  sparkles();
+  sound();
+}
+
+/* ================= SPARKLES ================= */
+function sparkles(){
+  for(let i=0;i<35;i++){
+    const s=document.createElement("div");
+    s.className="sparkle";
+    s.style.background=["gold","white","red"][Math.floor(Math.random()*3)];
+    s.style.left="50%"; s.style.top="50%";
+    s.style.setProperty("--x",(Math.random()*400-200)+"px");
+    s.style.setProperty("--y",(Math.random()*400-200)+"px");
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),1000);
+  }
+}
+
+/* ================= SOUND ================= */
+const A=new AudioContext();
+function sound(){
+  const o=A.createOscillator(), g=A.createGain();
+  o.connect(g); g.connect(A.destination);
+  o.frequency.value=600;
+  g.gain.setValueAtTime(.1,A.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,A.currentTime+1);
+  o.start(); o.stop(A.currentTime+1);
+}
+</script>
+
+</body>
+</html>
